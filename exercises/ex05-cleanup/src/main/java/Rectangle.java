@@ -6,7 +6,7 @@ public class Rectangle {
   private double height;
 
   /**
-   * creates a rectangle with the specified width and height
+   * creates a rectangle with the specified width and height.
    *
    * @param w the width of the rectangle
    * @param h the height of the rectangle
@@ -16,11 +16,11 @@ public class Rectangle {
     this.height = h;
   }
 
-    /**
-     * returns the area of this rectangle
-     *
-     * @return the area of this rectangle
-     */
+  /**
+   * returns the area of this rectangle.
+   *
+   * @return the area of this rectangle
+   */
   public double area() {
     return width * height;
   }
@@ -35,6 +35,12 @@ public class Rectangle {
     height *= factor;
   }
 
+  /**
+   * returns whether this rectangle has a larger area than another rectangle.
+   *
+   * @param other the rectangle to compare area with
+   * @return true if this rectangle has a larger area and false otherwise
+   */
   public boolean isLargerThan(Rectangle other) {
     return area() > other.area();
   }
