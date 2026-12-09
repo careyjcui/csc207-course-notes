@@ -7,9 +7,11 @@ hide empty members
 ' specification — items, books, DVDs, reference-only items, members, librarians,
 ' and holds.
 '
-' Define each type as a box, then connect them with the right arrows. One box
-' (Item) is filled in as an example — decide on the rest yourself. There is more
-' than one defensible answer.
+' Noun–verb analysis:
+' Candidate classes: Item, Member, Librarian, Hold.
+' Title, catalogue number, member number, loan period, and late fee are values
+' stored by those classes. The catalogue is the library's collection, not a
+' separate domain entity needed for this small model. Borrow is a responsibility.
 '
 ' PlantUML cheat-sheet:
 '   interface Name { + method() : Type }
@@ -25,21 +27,64 @@ abstract class Item {
   - catalogueNumber : String
   + getTitle() : String
   + getCatalogueNumber() : String
+  + isOnLoan() : boolean
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+' Book and DVD differ only in loan period, so represent them as values of Item.
+' Borrowable captures the capability shared by books and DVDs but not reference
+' items; items can be both Borrowable and ReferenceOnly if future requirements
+' require a hybrid item, so these are interfaces rather than subclasses.
+interface Borrowable {
+  + getLoanPeriodWeeks() : int
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+interface ReferenceOnly
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+class Book {
+  - loanPeriodWeeks : int = 3
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class DVD {
+  - loanPeriodWeeks : int = 1
+}
 
-' TODO: add the arrows between all of your types.
+abstract class User {
+  - memberNumber : String
+  + logIn(memberNumber : String) : boolean
+}
 
+class Member {
+  - lateFee : double
+  + placeHold(item : Item) : Hold
+  + waiveLateFee() : void
+}
+
+class Librarian {
+  + addItem(item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+class Hold {
+  - placedAt : Date
+  + getItem() : Item
+  + getMember() : Member
+}
+
+User <|-- Member
+User <|-- Librarian
+Item <|-- Book
+Item <|-- DVD
+Borrowable <|.. Book
+Borrowable <|.. DVD
+ReferenceOnly <|.. Item
+
+Member "1" -- "0..*" Hold : places
+Hold "0..*" --> "1" Item : for
+Librarian "1" ..> "0..*" Item : adds to catalogue
+Librarian ..> Member : waives late fee
+
+note right of Item
+  A loan can be represented by isOnLoan() state.
+  Only Borrowable items may be borrowed.
+end note
 @enduml
